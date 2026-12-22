@@ -1,0 +1,17 @@
+name: secret-mail
+services:
+  bot:
+    build: .
+    env_file:
+      - .env
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    volumes:
+      - mail-data:/app/data
+volumes:
+  mail-data:
+    name: secret-mail-data
