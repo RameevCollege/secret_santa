@@ -1,0 +1,60 @@
+PRAGMA foreign_keys = ON;
+PRAGMA secure_delete = ON;
+PRAGMA busy_timeout = 5000;
+
+CREATE TABLE IF NOT EXISTS participants (
+  id INTEGER PRIMARY KEY,
+  telegram TEXT UNIQUE NOT NULL,
+  name TEXT NOT NULL,
+  cohort TEXT NOT NULL,
+  interests TEXT NOT NULL CHECK(length(interests) BETWEEN 10 AND 300),
+  alias TEXT NOT NULL UNIQUE,
+  excluded INTEGER NOT NULL DEFAULT 0 CHECK(excluded IN (0,1)),
+  checked INTEGER NOT NULL DEFAULT 0 CHECK(checked IN (0,1)),
+  consent_at INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS assignments (
+  sender INTEGER PRIMARY KEY REFERENCES participants(id) ON DELETE CASCADE,
+  recipient INTEGER UNIQUE NOT NULL REFERENCES participants(id) ON DELETE CASCADE,
+  revealed INTEGER NOT NULL DEFAULT 0,
+  CHECK(sender <> recipient)
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS cards (
+  sender INTEGER PRIMARY KEY REFERENCES assignments(sender) ON DELETE CASCADE,
+  file TEXT UNIQUE NOT NULL,
+  status TEXT NOT NULL CHECK(status IN ('pending','approved','returned'))
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS demo_clock (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  instant INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS approved_fallback (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  image BLOB NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS dialogs (
+  telegram TEXT PRIMARY KEY,
+  draft TEXT NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS previews (
+  sender INTEGER PRIMARY KEY REFERENCES assignments(sender) ON DELETE CASCADE,
+  version TEXT UNIQUE NOT NULL,
+  image BLOB NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS reviews (
+  file TEXT PRIMARY KEY REFERENCES cards(file) ON DELETE CASCADE,
+  note TEXT,
+  reviewed_at INTEGER NOT NULL
+) STRICT;
+
+CREATE TABLE IF NOT EXISTS schedule (
+  id INTEGER PRIMARY KEY CHECK(id=1),
+  dates TEXT NOT NULL
+) STRICT;
